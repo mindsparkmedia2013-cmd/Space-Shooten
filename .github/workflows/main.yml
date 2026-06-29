@@ -1,0 +1,30 @@
+name: Build APK
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Create Buildozer Spec
+        run: |
+          pip install buildozer cython
+          buildozer init
+          sed -i 's/# requirements = python3/requirements = python3, pygame/g' buildozer.spec
+          sed -i 's/requirements = python3,kivy/requirements = python3, pygame/g' buildozer.spec
+          sed -i 's/# orientation = landscape/orientation = portrait/g' buildozer.spec
+          sed -i 's/package.name = myapp/package.name = spaceshooter/g' buildozer.spec
+          sed -i 's/title = My Application/title = Space Shooter/g' buildozer.spec
+          
+      - name: Build with Buildozer
+        uses: ArtemGovorov/buildozer-action@v1
+        with:
+          command: buildozer --verbose android debug
+          
+      - name: Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: package
+          path: bin/*.apk
+          
